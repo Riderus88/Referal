@@ -19,8 +19,7 @@ JOIN_STATUSES = {
 
 LEAVE_STATUSES = {
     ChatMemberStatus.LEFT,
-    ChatMemberStatus.KICKED,
-    ChatMemberStatus.BANNED,
+    ChatMemberStatus.KICKED,  # включает и бан — в API это тот же статус
 }
 
 
