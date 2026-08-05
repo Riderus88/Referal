@@ -130,11 +130,9 @@ async def get_settings_data(dialog_manager: DialogManager, **kwargs) -> dict:
 
         referral_service = ReferralService(session)
         group_service = GroupService(session)
-        user_service = UserService(session)
 
         stats = await referral_service.get_global_stats()
         groups_count = await group_service.count_groups()
-        users_count = await user_service.count_users()
 
         return {
             "total_users": format_number(stats["total_users"]),

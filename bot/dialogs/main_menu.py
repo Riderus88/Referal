@@ -1,10 +1,7 @@
 from aiogram.types import CallbackQuery
 from aiogram_dialog import DialogManager, Window
-from aiogram_dialog.widgets.kbd import Button, Cancel, Column, Row, SwitchTo, Url
-from aiogram_dialog.widgets.text import Const, Format
-
-from bot.dialogs.common import on_close
-from bot.dialogs.getters import get_main_data
+from aiogram_dialog.widgets.kbd import Button, Cancel, Row
+from aiogram_dialog.widgets.text import Constfrom bot.dialogs.getters import get_main_data
 from bot.dialogs.states import MenuSG
 
 

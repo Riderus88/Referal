@@ -5,6 +5,7 @@ from aiogram.types import Message
 from bot.config import load_config
 from bot.database.db import async_session
 from bot.services.user_service import GroupService, UserService
+from bot.utils.helpers import get_forward_source_chat, get_shared_chat_id
 
 router = Router(name="admin")
 
@@ -14,26 +15,39 @@ def is_admin(message: Message) -> bool:
     return message.from_user.id in config.admin_ids
 
 
+def _resolve_group_from_message(message: Message) -> tuple[int, str | None] | None:
+    """Извлечь chat_id и title из пересланного или shared-сообщения."""
+    for source in (message, message.reply_to_message):
+        if not source:
+            continue
+
+        chat = get_forward_source_chat(source)
+        if chat:
+            return chat.id, chat.title
+
+        shared_chat_id = get_shared_chat_id(source)
+        if shared_chat_id:
+            return shared_chat_id, None
+
+    return None
+
+
 @router.message(Command("add_group"), F.func(is_admin))
 async def add_group(message: Message) -> None:
-    if not message.chat_shared and not message.forward_from_chat:
-        if message.reply_to_message and message.reply_to_message.forward_from_chat:
-            chat = message.reply_to_message.forward_from_chat
-        else:
-            await message.answer(
-                "Перешлите сообщение из группы/канала или добавьте бота в группу и "
-                "отправьте команду из группы:\n/add_group_here"
-            )
-            return
-    else:
-        chat = message.forward_from_chat or message.chat_shared
+    resolved = _resolve_group_from_message(message)
+    if not resolved:
+        await message.answer(
+            "Перешлите сообщение из группы/канала или добавьте бота в группу и "
+            "отправьте команду из группы:\n/add_group_here"
+        )
+        return
 
-    chat_id = chat.id if hasattr(chat, "id") else message.chat.id
-    title = chat.title if hasattr(chat, "title") else message.chat.title
+    chat_id, title = resolved
 
     invite_link = None
     try:
         chat_info = await message.bot.get_chat(chat_id)
+        title = title or chat_info.title
         if chat_info.invite_link:
             invite_link = chat_info.invite_link
         else:
