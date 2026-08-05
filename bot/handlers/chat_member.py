@@ -1,9 +1,10 @@
 from aiogram import F, Router
 from aiogram.enums import ChatMemberStatus
 from aiogram.types import ChatMemberUpdated
+from sqlalchemy import select
 
 from bot.database.db import async_session
-from bot.database.models import ReferralStatus
+from bot.database.models import ReferralStatus, User
 from bot.services.subscription_service import NotificationService
 from bot.services.user_service import ReferralService, UserService, format_full_name
 
@@ -43,28 +44,38 @@ async def on_chat_member_updated(event: ChatMemberUpdated) -> None:
         left = old_status in JOIN_STATUSES and new_status in LEAVE_STATUSES
 
         if joined:
+            previous_status = await referral_service.get_membership_status(db_user.id, chat_id)
+            is_resubscribe = previous_status == ReferralStatus.LEFT.value
+
             await referral_service.set_membership_status(
                 db_user.id, chat_id, ReferralStatus.IN_GROUP
             )
             await user_service.log_activity(
-                db_user.id, "group_join", f"chat_id={chat_id}"
+                db_user.id,
+                "group_rejoin" if is_resubscribe else "group_join",
+                f"chat_id={chat_id}",
             )
 
             if db_user.referrer_id:
-                from sqlalchemy import select
-                from bot.database.models import User
-
                 result = await session.execute(
                     select(User).where(User.id == db_user.referrer_id)
                 )
                 referrer = result.scalar_one_or_none()
                 if referrer:
-                    await notification_service.notify_referrer_joined(
-                        event.bot,
-                        referrer.telegram_id,
-                        format_full_name(member),
-                        member.username,
-                    )
+                    if is_resubscribe:
+                        await notification_service.notify_referrer_resubscribed(
+                            event.bot,
+                            referrer.telegram_id,
+                            format_full_name(member),
+                            member.username,
+                        )
+                    else:
+                        await notification_service.notify_referrer_joined(
+                            event.bot,
+                            referrer.telegram_id,
+                            format_full_name(member),
+                            member.username,
+                        )
 
         elif left:
             await referral_service.set_membership_status(
@@ -72,6 +83,12 @@ async def on_chat_member_updated(event: ChatMemberUpdated) -> None:
             )
             await user_service.log_activity(
                 db_user.id, "group_leave", f"chat_id={chat_id}"
+            )
+
+            await notification_service.notify_user_unsubscribed(
+                event.bot,
+                member.id,
+                event.chat.title,
             )
 
             db_user_full = await user_service.get_with_referrer(member.id)

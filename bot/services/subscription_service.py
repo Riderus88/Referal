@@ -35,13 +35,25 @@ class SubscriptionService:
             for group in groups:
                 try:
                     member = await bot.get_chat_member(group.chat_id, telegram_id)
-                    status = (
+                    new_status = (
                         ReferralStatus.IN_GROUP
                         if member.status in self.MEMBER_STATUSES
                         else ReferralStatus.LEFT
                     )
+                    old_status = await referral_service.get_membership_status(
+                        db_user.id, group.chat_id
+                    )
+                    if (
+                        old_status == ReferralStatus.IN_GROUP.value
+                        and new_status == ReferralStatus.LEFT
+                    ):
+                        notifier = NotificationService()
+                        await notifier.notify_user_unsubscribed(
+                            bot, telegram_id, group.title
+                        )
+
                     await referral_service.set_membership_status(
-                        db_user.id, group.chat_id, status
+                        db_user.id, group.chat_id, new_status
                     )
                 except Exception:
                     logger.debug(
@@ -127,6 +139,46 @@ class NotificationService:
         text = f"✅ Новый участник: <b>{member_name}</b> ({uname})"
         try:
             await bot.send_message(referrer_telegram_id, text)
+        except Exception:
+            pass
+
+    async def notify_referrer_resubscribed(
+        self, bot: Bot, referrer_telegram_id: int, member_name: str, username: str | None
+    ) -> None:
+        uname = f"@{username}" if username else "без username"
+        text = f"🔄 Участник <b>{member_name}</b> ({uname}) снова подписался на группу"
+        try:
+            await bot.send_message(referrer_telegram_id, text)
+        except Exception:
+            pass
+
+    async def notify_user_unsubscribed(
+        self, bot: Bot, telegram_id: int, group_title: str | None = None
+    ) -> None:
+        subscription_service = SubscriptionService()
+        async with async_session() as session:
+            group_service = GroupService(session)
+            groups = await group_service.get_active_groups()
+
+        if not groups:
+            return
+
+        lines = [
+            "⚠️ <b>Вы отписались от обязательной группы</b>\n",
+        ]
+        if group_title:
+            lines.append(f"Группа: <b>{group_title}</b>\n")
+        lines.append("Для продолжения работы с ботом подпишитесь снова:")
+        for group in groups:
+            lines.append(f"• {group.title}")
+        lines.append("\nПосле подписки отправьте /start — бот проверит автоматически.")
+
+        try:
+            await bot.send_message(
+                telegram_id,
+                "\n".join(lines),
+                reply_markup=subscription_service.build_subscribe_keyboard(groups),
+            )
         except Exception:
             pass
 
