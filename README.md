@@ -1,6 +1,38 @@
 # Referral Telegram Bot
 
+[![GitHub](https://img.shields.io/badge/GitHub-Riderus88%2FReferal-blue?logo=github)](https://github.com/Riderus88/Referal)
+
 Полноценный реферальный бот с принудительной подпиской, личным кабинетом и интерактивным меню на **aiogram-dialog**.
+
+---
+
+## Быстрая установка с GitHub
+
+Скопируйте и выполните на Linux-сервере (Ubuntu/Debian):
+
+```bash
+# 1. Системные зависимости
+sudo apt update && sudo apt install -y python3 python3-pip python3-venv git
+
+# 2. Клонировать репозиторий
+git clone https://github.com/Riderus88/Referal.git
+cd Referal
+
+# 3. Виртуальное окружение и зависимости
+python3 -m venv venv
+source venv/bin/activate
+pip install --upgrade pip
+pip install -r requirements.txt
+
+# 4. Настроить конфиг
+cp .env.example .env
+nano .env   # укажите BOT_TOKEN и ADMIN_IDS
+
+# 5. Запуск
+python -m bot.main
+```
+
+Перед запуском создайте бота через [@BotFather](https://t.me/BotFather) и узнайте свой Telegram ID через [@userinfobot](https://t.me/userinfobot). Подробная инструкция — ниже.
 
 ## Возможности
 
@@ -106,32 +138,20 @@ sudo apt install -y python3.11 python3.11-venv python3.11-dev
 
 ### Шаг 5. Загрузите проект на сервер
 
-#### Через Git
-
 ```bash
 cd ~
-git clone https://github.com/your-username/referral-bot.git
-cd referral-bot
+git clone https://github.com/Riderus88/Referal.git
+cd Referal
 ```
 
-#### Через SCP (если проект на локальной машине)
-
-```bash
-# Выполните на своём компьютере:
-scp -r ./Referal user@your-server-ip:~/referral-bot
-```
-
-```bash
-# На сервере:
-cd ~/referral-bot
-```
+> Репозиторий: [github.com/Riderus88/Referal](https://github.com/Riderus88/Referal)
 
 ---
 
 ### Шаг 6. Создайте виртуальное окружение и установите зависимости
 
 ```bash
-cd ~/referral-bot
+cd ~/Referal
 
 python3 -m venv venv
 source venv/bin/activate
@@ -245,8 +265,8 @@ Wants=network-online.target
 Type=simple
 User=your_user
 Group=your_user
-WorkingDirectory=/home/your_user/referral-bot
-ExecStart=/home/your_user/referral-bot/venv/bin/python -m bot.main
+WorkingDirectory=/home/your_user/Referal
+ExecStart=/home/your_user/Referal/venv/bin/python -m bot.main
 Restart=always
 RestartSec=10
 Environment=PYTHONUNBUFFERED=1
@@ -334,9 +354,8 @@ journalctl -u referral-bot -n 100 --no-pager
 ## Обновление бота на сервере
 
 ```bash
-cd ~/referral-bot
+cd ~/Referal
 
-# Получить новую версию (если используете git)
 git pull
 
 # Обновить зависимости
@@ -381,7 +400,7 @@ sudo systemctl status referral-bot
 ## Структура проекта
 
 ```
-referral-bot/
+Referal/
 ├── .env                  # Конфигурация (не в git)
 ├── .env.example          # Шаблон конфигурации
 ├── requirements.txt      # Python-зависимости
@@ -424,19 +443,19 @@ referral-bot/
 | `BOT_TOKEN не задан в .env` | Проверьте файл `.env` в `WorkingDirectory` сервиса |
 | `ModuleNotFoundError` | `source venv/bin/activate && pip install -r requirements.txt` |
 | `status=203/EXEC` в systemd | Проверьте пути в `.service`: `ExecStart`, `WorkingDirectory`, `User` |
-| `Permission denied` | `chmod +x venv/bin/python` или проверьте владельца файлов: `chown -R your_user:your_user ~/referral-bot` |
+| `Permission denied` | `chmod +x venv/bin/python` или проверьте владельца файлов: `chown -R your_user:your_user ~/Referal` |
 
 Проверка путей:
 
 ```bash
 # Файл .env существует?
-ls -la ~/referral-bot/.env
+ls -la ~/Referal/.env
 
 # Python из venv работает?
-~/referral-bot/venv/bin/python --version
+~/Referal/venv/bin/python --version
 
 # Запуск вручную от имени пользователя сервиса
-sudo -u your_user bash -c 'cd ~/referral-bot && source venv/bin/activate && python -m bot.main'
+sudo -u your_user bash -c 'cd ~/Referal && source venv/bin/activate && python -m bot.main'
 ```
 
 ### Force Subscribe не работает
@@ -481,12 +500,12 @@ sudo systemctl enable referral-bot
 
 ```bash
 # Создать бэкап
-cp ~/referral-bot/referral_bot.db ~/referral_bot_backup_$(date +%Y%m%d).db
+cp ~/Referal/referral_bot.db ~/referral_bot_backup_$(date +%Y%m%d).db
 
 # Или через cron (ежедневно в 3:00)
 crontab -e
 # Добавить строку:
-# 0 3 * * * cp /home/your_user/referral-bot/referral_bot.db /home/your_user/backups/referral_bot_$(date +\%Y\%m\%d).db
+# 0 3 * * * cp /home/your_user/Referal/referral_bot.db /home/your_user/backups/referral_bot_$(date +\%Y\%m\%d).db
 ```
 
 ---
