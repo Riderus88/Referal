@@ -15,6 +15,7 @@ class Config:
     timezone: str
     daily_stats_enabled: bool
     daily_stats_hour: int
+    subscription_sync_minutes: int
 
 
 def load_config() -> Config:
@@ -28,6 +29,7 @@ def load_config() -> Config:
         timezone=os.getenv("TIMEZONE", "Europe/Moscow"),
         daily_stats_enabled=os.getenv("DAILY_STATS_ENABLED", "false").lower() == "true",
         daily_stats_hour=int(os.getenv("DAILY_STATS_HOUR", "9")),
+        subscription_sync_minutes=int(os.getenv("SUBSCRIPTION_SYNC_MINUTES", "30")),
     )
 
 

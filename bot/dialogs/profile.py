@@ -18,7 +18,7 @@ profile_window = Window(
         "👤 <b>Личный кабинет</b>\n\n"
         "📌 Имя: {full_name}\n"
         "🆔 Username: {username}\n"
-        "🔗 Пригласил: {invited_by}\n\n"
+        "👤 Ваш куратор: {invited_by}\n\n"
         "📈 <b>Ваша статистика:</b>\n"
         "├─ 👥 Приглашено: {total_refs} человек\n"
         "├─ ✅ В группе: {in_group}\n"

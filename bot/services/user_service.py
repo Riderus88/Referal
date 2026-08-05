@@ -106,6 +106,10 @@ class UserService:
         result = await self.session.execute(select(func.count()).select_from(User))
         return result.scalar_one()
 
+    async def get_all_telegram_ids(self) -> list[int]:
+        result = await self.session.execute(select(User.telegram_id))
+        return list(result.scalars().all())
+
     async def log_activity(
         self, user_id: int | None, action: str, details: str | None = None
     ) -> None:

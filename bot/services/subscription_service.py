@@ -1,9 +1,15 @@
+import asyncio
+import logging
+
 from aiogram import Bot
 from aiogram.enums import ChatMemberStatus
 from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup
 
 from bot.database.db import async_session
-from bot.services.user_service import GroupService, format_full_name, format_username
+from bot.database.models import ReferralStatus
+from bot.services.user_service import GroupService, ReferralService, UserService
+
+logger = logging.getLogger(__name__)
 
 
 class SubscriptionService:
@@ -14,7 +20,52 @@ class SubscriptionService:
         ChatMemberStatus.RESTRICTED,
     }
 
+    async def sync_user_memberships(self, bot: Bot, telegram_id: int) -> None:
+        """Обновить статус подписки пользователя в БД по данным Telegram API."""
+        async with async_session() as session:
+            user_service = UserService(session)
+            group_service = GroupService(session)
+            referral_service = ReferralService(session)
+
+            db_user = await user_service.get_by_telegram_id(telegram_id)
+            if not db_user:
+                return
+
+            groups = await group_service.get_active_groups()
+            for group in groups:
+                try:
+                    member = await bot.get_chat_member(group.chat_id, telegram_id)
+                    status = (
+                        ReferralStatus.IN_GROUP
+                        if member.status in self.MEMBER_STATUSES
+                        else ReferralStatus.LEFT
+                    )
+                    await referral_service.set_membership_status(
+                        db_user.id, group.chat_id, status
+                    )
+                except Exception:
+                    logger.debug(
+                        "Не удалось проверить подписку user=%s chat=%s",
+                        telegram_id,
+                        group.chat_id,
+                    )
+
+    async def sync_all_memberships(self, bot: Bot) -> int:
+        """Проверить подписки всех пользователей. Возвращает число проверенных."""
+        async with async_session() as session:
+            user_service = UserService(session)
+            telegram_ids = await user_service.get_all_telegram_ids()
+
+        checked = 0
+        for telegram_id in telegram_ids:
+            await self.sync_user_memberships(bot, telegram_id)
+            checked += 1
+            await asyncio.sleep(0.05)
+        return checked
+
     async def check_subscription(self, bot: Bot, user_id: int) -> tuple[bool, list]:
+        await self.sync_user_memberships(bot, user_id)
+
         async with async_session() as session:
             group_service = GroupService(session)
             groups = await group_service.get_active_groups()
@@ -52,7 +103,9 @@ class SubscriptionService:
         lines = ["⚠️ <b>Для использования бота необходимо подписаться:</b>\n"]
         for group in groups:
             lines.append(f"• {group.title}")
-        lines.append("\nПосле подписки нажмите «Проверить подписку».")
+        lines.append(
+            "\nПосле подписки отправьте /start — бот проверит автоматически."
+        )
         return "\n".join(lines)
 
 

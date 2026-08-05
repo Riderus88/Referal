@@ -34,7 +34,7 @@ async def get_profile_data(dialog_manager: DialogManager, **kwargs) -> dict:
         if db_user.referrer:
             invited_by = format_username(db_user.referrer)
         else:
-            invited_by = "Вы зарегистрировались самостоятельно"
+            invited_by = "Нет куратора"
 
         referral_link = build_referral_link(me.username, db_user.referral_code)
         dialog_manager.dialog_data["referral_link"] = referral_link
