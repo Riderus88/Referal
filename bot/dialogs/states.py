@@ -7,6 +7,7 @@ class MenuSG(StatesGroup):
     referral_link = State()
     referrals = State()
     stats = State()
+    our_groups = State()
     settings = State()
     group_management = State()
     broadcast = State()

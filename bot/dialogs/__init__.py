@@ -1,6 +1,7 @@
 from aiogram_dialog import Dialog
 
 from bot.dialogs.main_menu import main_window
+from bot.dialogs.our_groups import our_groups_window
 from bot.dialogs.profile import profile_window, referral_link_window
 from bot.dialogs.referrals import referrals_window
 from bot.dialogs.settings import (
@@ -19,6 +20,7 @@ menu_dialog = Dialog(
     referrals_window,
     stats_window,
     top_full_window,
+    our_groups_window,
     settings_window,
     group_management_window,
     logs_window,

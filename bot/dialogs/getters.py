@@ -160,6 +160,27 @@ async def get_groups_data(dialog_manager: DialogManager, **kwargs) -> dict:
         return {"groups_text": groups_text}
 
 
+async def get_our_groups_data(dialog_manager: DialogManager, **kwargs) -> dict:
+    async with async_session() as session:
+        from bot.services.user_service import GroupService
+
+        group_service = GroupService(session)
+        groups = await group_service.get_active_groups()
+
+    if not groups:
+        groups_text = "Пока нет доступных групп."
+    else:
+        lines = []
+        for group in groups:
+            if group.invite_link:
+                lines.append(f'• <a href="{group.invite_link}">{group.title}</a>')
+            else:
+                lines.append(f"• {group.title} — <i>ссылка временно недоступна</i>")
+        groups_text = "\n".join(lines)
+
+    return {"groups_text": groups_text}
+
+
 async def get_logs_data(dialog_manager: DialogManager, **kwargs) -> dict:
     async with async_session() as session:
         from bot.services.user_service import LogService
