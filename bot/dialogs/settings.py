@@ -1,5 +1,5 @@
 from aiogram.types import CallbackQuery, Message
-from aiogram_dialog import Dialog, DialogManager, Window
+from aiogram_dialog import DialogManager, Window
 from aiogram_dialog.widgets.input import MessageInput
 from aiogram_dialog.widgets.kbd import Button, Row, SwitchTo
 from aiogram_dialog.widgets.text import Const, Format
@@ -53,81 +53,83 @@ async def on_users_next(callback: CallbackQuery, button: Button, manager: Dialog
     await manager.show()
 
 
-settings_dialog = Dialog(
-    Window(
-        Format(
-            "⚙️ <b>Админ-панель</b>\n\n"
-            "👥 Пользователей: {total_users}\n"
-            "📋 Групп: {groups_count}\n"
-            "🔗 Рефералов: {total_referrals}\n\n"
-            "Выберите раздел:"
-        ),
-        Row(
-            SwitchTo(Const("📋 Общая статистика"), id="to_stats", state=MenuSG.stats),
-        ),
-        Row(
-            SwitchTo(Const("👥 Управление группами"), id="to_groups", state=MenuSG.group_management),
-        ),
-        Row(
-            Button(Const("📨 Рассылка"), id="broadcast", on_click=on_broadcast_start),
-        ),
-        Row(
-            SwitchTo(Const("📜 Логи активности"), id="to_logs", state=MenuSG.logs),
-        ),
-        Row(
-            SwitchTo(Const("👤 Список пользователей"), id="to_users", state=MenuSG.users_list),
-        ),
-        Row(
-            Button(Const("🗑 Сброс статистики"), id="reset_stats", on_click=on_reset_stats),
-        ),
-        Row(
-            SwitchTo(Const("🔙 Назад"), id="back_main_admin", state=MenuSG.main),
-        ),
-        state=MenuSG.settings,
-        getter=get_settings_data,
+settings_window = Window(
+    Format(
+        "⚙️ <b>Админ-панель</b>\n\n"
+        "👥 Пользователей: {total_users}\n"
+        "📋 Групп: {groups_count}\n"
+        "🔗 Рефералов: {total_referrals}\n\n"
+        "Выберите раздел:"
     ),
-    Window(
-        Format(
-            "👥 <b>Управление группами</b>\n\n"
-            "{groups_text}\n\n"
-            "<i>Добавить: перешлите сообщение из группы и /add_group\n"
-            "Удалить: /remove_group &lt;chat_id&gt;</i>"
-        ),
-        Row(
-            SwitchTo(Const("🔙 Назад"), id="back_settings", state=MenuSG.settings),
-        ),
-        state=MenuSG.group_management,
-        getter=get_groups_data,
+    Row(
+        SwitchTo(Const("📋 Общая статистика"), id="to_stats", state=MenuSG.stats),
     ),
-    Window(
-        Format("📜 <b>Логи активности</b>\n\n{logs_text}"),
-        Row(
-            SwitchTo(Const("🔙 Назад"), id="back_settings_logs", state=MenuSG.settings),
-        ),
-        state=MenuSG.logs,
-        getter=get_logs_data,
+    Row(
+        SwitchTo(Const("👥 Управление группами"), id="to_groups", state=MenuSG.group_management),
     ),
-    Window(
-        Format(
-            "👤 <b>Список пользователей</b> (стр. {page}/{total_pages})\n\n"
-            "{users_text}"
-        ),
-        Row(
-            Button(Const("◀️"), id="users_prev", on_click=on_users_prev),
-            Button(Const("▶️"), id="users_next", on_click=on_users_next),
-        ),
-        Row(
-            SwitchTo(Const("🔙 Назад"), id="back_settings_users", state=MenuSG.settings),
-        ),
-        state=MenuSG.users_list,
-        getter=get_users_list_data,
+    Row(
+        Button(Const("📨 Рассылка"), id="broadcast", on_click=on_broadcast_start),
     ),
-    Window(
-        Const("📨 Ожидание текста рассылки..."),
-        MessageInput(on_broadcast_message),
-        Row(
-            SwitchTo(Const("🔙 Отмена"), id="cancel_broadcast", state=MenuSG.settings),
-        ),
-        state=MenuSG.broadcast,
+    Row(
+        SwitchTo(Const("📜 Логи активности"), id="to_logs", state=MenuSG.logs),
     ),
+    Row(
+        SwitchTo(Const("👤 Список пользователей"), id="to_users", state=MenuSG.users_list),
+    ),
+    Row(
+        Button(Const("🗑 Сброс статистики"), id="reset_stats", on_click=on_reset_stats),
+    ),
+    Row(
+        SwitchTo(Const("🔙 Назад"), id="back_main_admin", state=MenuSG.main),
+    ),
+    state=MenuSG.settings,
+    getter=get_settings_data,
+)
+
+group_management_window = Window(
+    Format(
+        "👥 <b>Управление группами</b>\n\n"
+        "{groups_text}\n\n"
+        "<i>Добавить: перешлите сообщение из группы и /add_group\n"
+        "Удалить: /remove_group &lt;chat_id&gt;</i>"
+    ),
+    Row(
+        SwitchTo(Const("🔙 Назад"), id="back_settings", state=MenuSG.settings),
+    ),
+    state=MenuSG.group_management,
+    getter=get_groups_data,
+)
+
+logs_window = Window(
+    Format("📜 <b>Логи активности</b>\n\n{logs_text}"),
+    Row(
+        SwitchTo(Const("🔙 Назад"), id="back_settings_logs", state=MenuSG.settings),
+    ),
+    state=MenuSG.logs,
+    getter=get_logs_data,
+)
+
+users_list_window = Window(
+    Format(
+        "👤 <b>Список пользователей</b> (стр. {page}/{total_pages})\n\n"
+        "{users_text}"
+    ),
+    Row(
+        Button(Const("◀️"), id="users_prev", on_click=on_users_prev),
+        Button(Const("▶️"), id="users_next", on_click=on_users_next),
+    ),
+    Row(
+        SwitchTo(Const("🔙 Назад"), id="back_settings_users", state=MenuSG.settings),
+    ),
+    state=MenuSG.users_list,
+    getter=get_users_list_data,
+)
+
+broadcast_window = Window(
+    Const("📨 Ожидание текста рассылки..."),
+    MessageInput(on_broadcast_message),
+    Row(
+        SwitchTo(Const("🔙 Отмена"), id="cancel_broadcast", state=MenuSG.settings),
+    ),
+    state=MenuSG.broadcast,
 )

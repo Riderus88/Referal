@@ -1,5 +1,5 @@
 from aiogram.types import CallbackQuery
-from aiogram_dialog import Dialog, DialogManager, Window
+from aiogram_dialog import DialogManager, Window
 from aiogram_dialog.widgets.kbd import Button, Cancel, Column, Row, SwitchTo, Url
 from aiogram_dialog.widgets.text import Const, Format
 
@@ -29,34 +29,32 @@ async def on_settings(callback: CallbackQuery, button: Button, manager: DialogMa
     await manager.switch_to(MenuSG.settings)
 
 
-main_menu_dialog = Dialog(
-    Window(
-        Const("🏠 <b>Главное меню</b>\n\nВыберите раздел:"),
-        Row(
-            Button(Const("👤 Мой профиль"), id="profile", on_click=on_profile),
-            Button(Const("🔗 Моя ссылка"), id="ref_link", on_click=on_referral_link),
-        ),
-        Row(
-            Button(Const("📊 Статистика"), id="stats", on_click=on_stats),
-            Button(Const("👥 Рефералы"), id="referrals", on_click=on_referrals),
-        ),
-        Row(
-            Button(Const("ℹ️ Помощь"), id="help", on_click=lambda c, b, m: c.answer(
-                "Используйте реферальную ссылку для приглашения друзей. "
-                "За каждого участника группы вы получаете статистику в профиле.",
-                show_alert=True,
-            )),
-            Button(
-                Const("⚙️ Настройки"),
-                id="settings",
-                on_click=on_settings,
-                when="is_admin",
-            ),
-        ),
-        Row(
-            Cancel(Const("❌ Закрыть"), id="close"),
-        ),
-        state=MenuSG.main,
-        getter=get_main_data,
+main_window = Window(
+    Const("🏠 <b>Главное меню</b>\n\nВыберите раздел:"),
+    Row(
+        Button(Const("👤 Мой профиль"), id="profile", on_click=on_profile),
+        Button(Const("🔗 Моя ссылка"), id="ref_link", on_click=on_referral_link),
     ),
+    Row(
+        Button(Const("📊 Статистика"), id="stats", on_click=on_stats),
+        Button(Const("👥 Рефералы"), id="referrals", on_click=on_referrals),
+    ),
+    Row(
+        Button(Const("ℹ️ Помощь"), id="help", on_click=lambda c, b, m: c.answer(
+            "Используйте реферальную ссылку для приглашения друзей. "
+            "За каждого участника группы вы получаете статистику в профиле.",
+            show_alert=True,
+        )),
+        Button(
+            Const("⚙️ Настройки"),
+            id="settings",
+            on_click=on_settings,
+            when="is_admin",
+        ),
+    ),
+    Row(
+        Cancel(Const("❌ Закрыть"), id="close"),
+    ),
+    state=MenuSG.main,
+    getter=get_main_data,
 )

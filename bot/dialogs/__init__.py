@@ -1,13 +1,29 @@
-from bot.dialogs.main_menu import main_menu_dialog
-from bot.dialogs.profile import profile_dialog
-from bot.dialogs.referrals import referrals_dialog
-from bot.dialogs.settings import settings_dialog
-from bot.dialogs.stats import stats_dialog
+from aiogram_dialog import Dialog
 
-dialogs = [
-    main_menu_dialog,
-    profile_dialog,
-    referrals_dialog,
-    stats_dialog,
-    settings_dialog,
-]
+from bot.dialogs.main_menu import main_window
+from bot.dialogs.profile import profile_window, referral_link_window
+from bot.dialogs.referrals import referrals_window
+from bot.dialogs.settings import (
+    broadcast_window,
+    group_management_window,
+    logs_window,
+    settings_window,
+    users_list_window,
+)
+from bot.dialogs.stats import stats_window, top_full_window
+
+menu_dialog = Dialog(
+    main_window,
+    profile_window,
+    referral_link_window,
+    referrals_window,
+    stats_window,
+    top_full_window,
+    settings_window,
+    group_management_window,
+    logs_window,
+    users_list_window,
+    broadcast_window,
+)
+
+dialogs = [menu_dialog]
