@@ -26,7 +26,7 @@ stats_window = Window(
         Button(Const("🏆 Весь топ"), id="full_top", on_click=on_full_top),
     ),
     Row(
-        SwitchTo(Const("🔙 Назад"), id="back_main_stats", state=MenuSG.main),
+        SwitchTo(Const("🔙 Назад"), id="back_settings_stats", state=MenuSG.settings),
     ),
     state=MenuSG.stats,
     getter=get_stats_data,

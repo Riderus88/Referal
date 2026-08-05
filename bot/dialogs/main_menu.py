@@ -20,10 +20,6 @@ async def on_referrals(callback: CallbackQuery, button: Button, manager: DialogM
     await manager.switch_to(MenuSG.referrals)
 
 
-async def on_stats(callback: CallbackQuery, button: Button, manager: DialogManager) -> None:
-    await manager.switch_to(MenuSG.stats)
-
-
 async def on_our_groups(callback: CallbackQuery, button: Button, manager: DialogManager) -> None:
     await manager.switch_to(MenuSG.our_groups)
 
@@ -39,14 +35,13 @@ main_window = Window(
         Button(Const("🔗 Моя ссылка"), id="ref_link", on_click=on_referral_link),
     ),
     Row(
-        Button(Const("📊 Статистика"), id="stats", on_click=on_stats),
         Button(Const("👥 Рефералы"), id="referrals", on_click=on_referrals),
+        Button(Const("📢 Наши группы"), id="our_groups", on_click=on_our_groups),
     ),
     Row(
-        Button(Const("📢 Наши группы"), id="our_groups", on_click=on_our_groups),
         Button(Const("ℹ️ Помощь"), id="help", on_click=lambda c, b, m: c.answer(
-            "Используйте реферальную ссылку для приглашения друзей. "
-            "За каждого участника группы вы получаете статистику в профиле.",
+            "Получите реферальную ссылку в разделе «Моя ссылка» "
+            "и отправьте её друзьям, чтобы пригласить их в группу.",
             show_alert=True,
         )),
         Button(

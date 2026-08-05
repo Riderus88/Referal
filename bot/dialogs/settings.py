@@ -85,7 +85,7 @@ settings_window = Window(
         "Выберите раздел:"
     ),
     Row(
-        SwitchTo(Const("📋 Общая статистика"), id="to_stats", state=MenuSG.stats),
+        SwitchTo(Const("📊 Статистика"), id="to_stats", state=MenuSG.stats),
     ),
     Row(
         SwitchTo(Const("👥 Управление группами"), id="to_groups", state=MenuSG.group_management),
