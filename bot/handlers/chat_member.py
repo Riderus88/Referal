@@ -44,8 +44,7 @@ async def on_chat_member_updated(event: ChatMemberUpdated) -> None:
         left = old_status in JOIN_STATUSES and new_status in LEAVE_STATUSES
 
         if joined:
-            previous_status = await referral_service.get_membership_status(db_user.id, chat_id)
-            is_resubscribe = previous_status == ReferralStatus.LEFT.value
+            is_resubscribe = await referral_service.is_resubscribe(db_user.id, chat_id)
 
             await referral_service.set_membership_status(
                 db_user.id, chat_id, ReferralStatus.IN_GROUP

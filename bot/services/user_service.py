@@ -133,6 +133,22 @@ class ReferralService:
         membership = result.scalar_one_or_none()
         return membership.status if membership else ReferralStatus.PENDING.value
 
+    async def is_resubscribe(self, user_id: int, chat_id: int) -> bool:
+        """True только если пользователь уже был в группе, вышел и вернулся."""
+        result = await self.session.execute(
+            select(GroupMembership).where(
+                GroupMembership.user_id == user_id,
+                GroupMembership.chat_id == chat_id,
+            )
+        )
+        membership = result.scalar_one_or_none()
+        if not membership:
+            return False
+        return (
+            membership.status == ReferralStatus.LEFT.value
+            and membership.joined_at is not None
+        )
+
     async def set_membership_status(
         self,
         user_id: int,
