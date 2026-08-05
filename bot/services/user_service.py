@@ -236,11 +236,16 @@ class ReferralService:
         return items, total_pages
 
     async def get_top_curators(self, limit: int = 10) -> list[tuple[User, int]]:
+        ref_counts = (
+            select(User.referrer_id.label("uid"), func.count().label("cnt"))
+            .where(User.referrer_id.isnot(None))
+            .group_by(User.referrer_id)
+            .subquery()
+        )
         result = await self.session.execute(
-            select(User, func.count(User.id).label("ref_count"))
-            .join(User.referrals, isouter=False)
-            .group_by(User.id)
-            .order_by(func.count(User.id).desc())
+            select(User, ref_counts.c.cnt)
+            .join(ref_counts, User.id == ref_counts.c.uid)
+            .order_by(ref_counts.c.cnt.desc())
             .limit(limit)
         )
         return [(row[0], row[1]) for row in result.all()]
