@@ -494,19 +494,81 @@ sudo systemctl enable referral-bot
 
 ---
 
-## Резервное копирование
+## Резервное копирование и сброс базы
 
-База данных — один файл. Регулярно сохраняйте его:
+База данных — один файл `referral_bot.db` в корне проекта.
+
+### Создать бэкап
 
 ```bash
-# Создать бэкап
-cp ~/Referal/referral_bot.db ~/referral_bot_backup_$(date +%Y%m%d).db
+cd ~/Referal
 
-# Или через cron (ежедневно в 3:00)
-crontab -e
-# Добавить строку:
-# 0 3 * * * cp /home/your_user/Referal/referral_bot.db /home/your_user/backups/referral_bot_$(date +\%Y\%m\%d).db
+# Бэкап с датой в имени файла
+cp referral_bot.db ~/referral_bot_backup_$(date +%Y%m%d).db
+
+# Или в отдельную папку
+mkdir -p ~/backups
+cp referral_bot.db ~/backups/referral_bot_$(date +%Y%m%d_%H%M).db
 ```
+
+Автоматический бэкап через cron (ежедневно в 3:00):
+
+```bash
+mkdir -p ~/backups
+crontab -e
+```
+
+Добавить строку (замените `your_user` на имя пользователя Linux):
+
+```cron
+0 3 * * * cp /home/your_user/Referal/referral_bot.db /home/your_user/backups/referral_bot_$(date +\%Y\%m\%d).db
+```
+
+### Восстановить из бэкапа
+
+```bash
+cd ~/Referal
+
+# Остановить бота
+sudo systemctl stop referral-bot
+
+# Восстановить файл (укажите свой бэкап)
+cp ~/backups/referral_bot_20260805.db referral_bot.db
+
+# Запустить бота
+sudo systemctl start referral-bot
+```
+
+### Полный сброс базы (начать с нуля)
+
+Удаляет **всех пользователей**, рефералов, группы и логи. Файл `.env` не затрагивается.
+
+```bash
+cd ~/Referal
+
+# Остановить бота
+sudo systemctl stop referral-bot
+
+# По желанию — сохранить бэкап перед удалением
+cp referral_bot.db ~/referral_bot_before_reset.db
+
+# Удалить базу
+rm referral_bot.db
+
+# Запустить бота (создастся новая пустая БД)
+sudo systemctl start referral-bot
+```
+
+После сброса заново:
+1. Отправьте боту `/start`
+2. В группе выполните `/add_group_here` от администратора
+3. Проверьте работу с чистой базой
+
+### Частичный сброс (без удаления БД)
+
+В боте: **⚙️ Настройки → 🗑 Сброс статистики**
+
+Сбрасывает только членства в группах и логи активности. Пользователи и привязанные группы **остаются**.
 
 ---
 
