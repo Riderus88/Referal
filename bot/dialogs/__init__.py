@@ -8,6 +8,7 @@ from bot.dialogs.settings import (
     broadcast_window,
     group_management_window,
     logs_window,
+    reset_stats_confirm_window,
     settings_window,
     users_list_window,
 )
@@ -26,6 +27,7 @@ menu_dialog = Dialog(
     logs_window,
     users_list_window,
     broadcast_window,
+    reset_stats_confirm_window,
 )
 
 dialogs = [menu_dialog]

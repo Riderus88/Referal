@@ -16,6 +16,7 @@ class Config:
     daily_stats_enabled: bool
     daily_stats_hour: int
     subscription_sync_minutes: int
+    reset_stats_password: str
 
 
 def load_config() -> Config:
@@ -30,6 +31,7 @@ def load_config() -> Config:
         daily_stats_enabled=os.getenv("DAILY_STATS_ENABLED", "false").lower() == "true",
         daily_stats_hour=int(os.getenv("DAILY_STATS_HOUR", "9")),
         subscription_sync_minutes=int(os.getenv("SUBSCRIPTION_SYNC_MINUTES", "30")),
+        reset_stats_password=os.getenv("RESET_STATS_PASSWORD", ""),
     )
 
 

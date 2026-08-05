@@ -18,7 +18,6 @@ async def on_broadcast_start(callback: CallbackQuery, button: Button, manager: D
 
 
 async def on_broadcast_message(message: Message, widget: MessageInput, manager: DialogManager) -> None:
-    config = load_config()
     bot = manager.middleware_data["bot"]
 
     async with async_session() as session:
@@ -32,12 +31,36 @@ async def on_broadcast_message(message: Message, widget: MessageInput, manager: 
     await manager.switch_to(MenuSG.settings)
 
 
-async def on_reset_stats(callback: CallbackQuery, button: Button, manager: DialogManager) -> None:
+async def on_reset_stats_start(callback: CallbackQuery, button: Button, manager: DialogManager) -> None:
+    config = load_config()
+    if not config.reset_stats_password:
+        await callback.answer(
+            "Пароль не задан. Укажите RESET_STATS_PASSWORD в .env",
+            show_alert=True,
+        )
+        return
+    await manager.switch_to(MenuSG.reset_stats_confirm)
+
+
+async def on_reset_stats_password(message: Message, widget: MessageInput, manager: DialogManager) -> None:
+    config = load_config()
+
+    try:
+        await message.delete()
+    except Exception:
+        pass
+
+    if (message.text or "") != config.reset_stats_password:
+        await message.answer("❌ Неверный пароль. Сброс отменён.")
+        await manager.switch_to(MenuSG.settings)
+        return
+
     async with async_session() as session:
         log_service = LogService(session)
         await log_service.reset_stats()
-    await callback.answer("Статистика сброшена", show_alert=True)
-    await manager.show()
+
+    await message.answer("✅ Статистика сброшена.")
+    await manager.switch_to(MenuSG.settings)
 
 
 async def on_users_prev(callback: CallbackQuery, button: Button, manager: DialogManager) -> None:
@@ -77,13 +100,27 @@ settings_window = Window(
         SwitchTo(Const("👤 Список пользователей"), id="to_users", state=MenuSG.users_list),
     ),
     Row(
-        Button(Const("🗑 Сброс статистики"), id="reset_stats", on_click=on_reset_stats),
+        Button(Const("🗑 Сброс статистики"), id="reset_stats", on_click=on_reset_stats_start),
     ),
     Row(
         SwitchTo(Const("🔙 Назад"), id="back_main_admin", state=MenuSG.main),
     ),
     state=MenuSG.settings,
     getter=get_settings_data,
+)
+
+reset_stats_confirm_window = Window(
+    Const(
+        "🗑 <b>Сброс статистики</b>\n\n"
+        "⚠️ Будут удалены членства в группах и логи активности.\n"
+        "Пользователи и группы останутся.\n\n"
+        "Отправьте пароль следующим сообщением:"
+    ),
+    MessageInput(on_reset_stats_password),
+    Row(
+        SwitchTo(Const("🔙 Отмена"), id="cancel_reset_stats", state=MenuSG.settings),
+    ),
+    state=MenuSG.reset_stats_confirm,
 )
 
 group_management_window = Window(

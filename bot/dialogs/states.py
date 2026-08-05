@@ -14,3 +14,4 @@ class MenuSG(StatesGroup):
     users_list = State()
     logs = State()
     top_full = State()
+    reset_stats_confirm = State()
