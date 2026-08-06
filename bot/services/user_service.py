@@ -110,6 +110,17 @@ class UserService:
         result = await self.session.execute(select(User.telegram_id))
         return list(result.scalars().all())
 
+    async def has_welcome_been_sent(self, user_id: int) -> bool:
+        result = await self.session.execute(
+            select(ActivityLog.id)
+            .where(
+                ActivityLog.user_id == user_id,
+                ActivityLog.action == "welcome_sent",
+            )
+            .limit(1)
+        )
+        return result.scalar_one_or_none() is not None
+
     async def log_activity(
         self, user_id: int | None, action: str, details: str | None = None
     ) -> None:

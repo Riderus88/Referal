@@ -4,10 +4,12 @@ import logging
 from aiogram import Bot
 from aiogram.enums import ChatMemberStatus
 from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup
+from aiogram.types import User as TgUser
 
 from bot.database.db import async_session
 from bot.database.models import ReferralStatus
-from bot.services.user_service import GroupService, ReferralService, UserService
+from bot.services.user_service import GroupService, ReferralService, UserService, format_full_name, format_username
+from bot.utils.helpers import build_referral_link, build_welcome_message
 
 logger = logging.getLogger(__name__)
 
@@ -122,6 +124,27 @@ class SubscriptionService:
 
 
 class NotificationService:
+    async def send_welcome_if_needed(self, bot: Bot, tg_user: TgUser) -> None:
+        async with async_session() as session:
+            user_service = UserService(session)
+            db_user = await user_service.get_with_referrer(tg_user.id)
+            if not db_user:
+                db_user, _ = await user_service.get_or_create(tg_user)
+                db_user = await user_service.get_with_referrer(tg_user.id)
+            if not db_user or await user_service.has_welcome_been_sent(db_user.id):
+                return
+
+            me = await bot.get_me()
+            referral_link = build_referral_link(me.username, db_user.referral_code)
+            curator = format_username(db_user.referrer) if db_user.referrer else "нет"
+            text = build_welcome_message(format_full_name(tg_user), curator, referral_link)
+
+            try:
+                await bot.send_message(tg_user.id, text)
+                await user_service.log_activity(db_user.id, "welcome_sent")
+            except Exception:
+                logger.exception("Не удалось отправить приветствие user=%s", tg_user.id)
+
     async def notify_referrer_link_click(
         self, bot: Bot, referrer_telegram_id: int, new_user_name: str, username: str | None
     ) -> None:

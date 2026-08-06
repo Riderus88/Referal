@@ -1,6 +1,6 @@
 from aiogram import F, Router
 from aiogram.filters import Command, CommandStart
-from aiogram.types import CallbackQuery, Message
+from aiogram.types import CallbackQuery, Message, User as TgUser
 from aiogram_dialog import DialogManager, StartMode
 
 from bot.database.db import async_session
@@ -13,8 +13,22 @@ subscription_service = SubscriptionService()
 notification_service = NotificationService()
 
 
-async def open_main_menu(message: Message, dialog_manager: DialogManager) -> None:
+async def open_main_menu(dialog_manager: DialogManager) -> None:
     await dialog_manager.start(MenuSG.main, mode=StartMode.RESET_STACK)
+
+
+async def after_subscription_verified(
+    bot,
+    user: TgUser,
+    dialog_manager: DialogManager,
+    *,
+    open_profile: bool = False,
+) -> None:
+    await notification_service.send_welcome_if_needed(bot, user)
+    if open_profile:
+        await dialog_manager.start(MenuSG.profile, mode=StartMode.RESET_STACK)
+    else:
+        await open_main_menu(dialog_manager)
 
 
 @router.message(CommandStart(deep_link=True))
@@ -51,7 +65,7 @@ async def cmd_start_deep_link(message: Message, command: CommandStart, dialog_ma
         )
         return
 
-    await open_main_menu(message, dialog_manager)
+    await after_subscription_verified(message.bot, message.from_user, dialog_manager)
 
 
 @router.message(CommandStart())
@@ -72,10 +86,13 @@ async def cmd_start(message: Message, dialog_manager: DialogManager) -> None:
         )
         return
 
-    if message.text and message.text.startswith("/profile"):
-        await dialog_manager.start(MenuSG.profile, mode=StartMode.RESET_STACK)
-    else:
-        await open_main_menu(message, dialog_manager)
+    open_profile = bool(message.text and message.text.startswith("/profile"))
+    await after_subscription_verified(
+        message.bot,
+        message.from_user,
+        dialog_manager,
+        open_profile=open_profile,
+    )
 
 
 @router.callback_query(F.data == "check_subscription")
@@ -88,7 +105,7 @@ async def check_subscription_callback(callback: CallbackQuery, dialog_manager: D
         await callback.answer("✅ Подписка подтверждена!", show_alert=True)
         if callback.message:
             await callback.message.delete()
-        await dialog_manager.start(MenuSG.main, mode=StartMode.RESET_STACK)
+        await after_subscription_verified(callback.bot, callback.from_user, dialog_manager)
     else:
         await callback.answer("❌ Вы ещё не подписались на все каналы", show_alert=True)
         if callback.message:
